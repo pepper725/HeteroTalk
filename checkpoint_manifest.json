@@ -1,0 +1,26 @@
+[
+  {
+    "dataset": "biwi",
+    "split": "BIWI Test-A",
+    "file": "checkpoints/heterotalk-biwi.pt",
+    "paper_metrics": {
+      "LVE": 3.9765,
+      "MOD": 7.572,
+      "FDD": 2.8551
+    },
+    "size_bytes": 2604501284,
+    "sha256": "f31b3d2fc351741db7e41371384b3860871deff3b1bcb3656342811e771a5cb0"
+  },
+  {
+    "dataset": "vocaset",
+    "split": "VOCASET test-other",
+    "file": "checkpoints/heterotalk-vocaset.pt",
+    "paper_metrics": {
+      "LVE": 2.6747,
+      "MOD": 2.8824,
+      "FDD": 3.4067
+    },
+    "size_bytes": 2040689312,
+    "sha256": "ad38ae50efede69a6dcfd26165e8dfe37cf122591b965c3c1bcd3dc853529ad2"
+  }
+]
