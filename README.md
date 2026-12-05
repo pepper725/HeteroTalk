@@ -46,6 +46,19 @@ python3 infer.py --dataset vocaset
 
 BIWI Test-A uses each speaker's own motion style for its 24 recordings (25 fps). VOCASET test-other uses eight training-speaker styles for each of its 40 recordings (30 fps). The script reports how many test recordings it found and saves each mesh sequence to `outputs/<dataset>/<clip>_condition_<style>.npy`.
 
+## Evaluation
+
+After generating the test predictions, run the evaluation for your dataset.
+
+```bash
+python3 eval.py --dataset biwi
+python3 eval.py --dataset vocaset
+```
+
+Place the ground-truth mesh sequences in `vertices_npy/<clip>.npy` alongside each dataset's `templates.pkl`. BIWI uses the `regions/lve.txt` and `regions/fdd.txt` masks. VOCASET uses `FLAME_masks.pkl` (lips for LVE, forehead and eye region for FDD) or the corresponding region text files. The evaluator downsamples the original 60 fps VOCASET meshes to 30 fps. Pass `--gt-fps 30` for ground truth already at 30 fps. [BIWI evaluation masks](https://github.com/Doubiiu/CodeTalker/tree/1b7cb95a637bda670bd39369bae1bf10299b5339/BIWI/regions) · [FLAME vertex masks](https://flame.is.tue.mpg.de/download.php)
+
+The evaluator reports LVE (maximum squared lip-vertex error per frame), MOD (opening-distance error over five lip pairs), and signed FDD (ground-truth minus predicted upper-face dynamics) on the scale used in Table 1. It scores the overlapping frames, averages styles within each recording, then averages recordings. [StreamingTalker evaluation protocol](https://github.com/zju3dv/StreamingTalker/blob/1f6452752dbd6c11f4bb1e94982e000e68d8f76d/algorithms/models/diff_ar.py#L166-L291)
+
 ## Data access
 
 - **BIWI (B3D(AC)²).** Request research access from ETH Zürich by emailing the signed data agreement to `biwiadm@vision.ee.ethz.ch`. Use the registered neutral meshes in `rigid_scans/`. The reference preprocessing produces `BIWI/templates.pkl` and places extracted audio in `BIWI/wav/`. [ETH Zürich dataset](https://data.vision.ee.ethz.ch/cvl/datasets/b3dac2.en.html) · [Data agreement](https://data.vision.ee.ethz.ch/cvl/datasets/B3DAC2/CorpusEULA.pdf) · [BIWI preprocessing](https://github.com/Doubiiu/CodeTalker/tree/main/BIWI)

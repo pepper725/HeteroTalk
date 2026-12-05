@@ -10,10 +10,10 @@ import numpy as np
 import torch
 from transformers import Wav2Vec2FeatureExtractor
 
-from heterotalk.model import AUDIO_BACKBONE, AUDIO_REVISION, DATASETS, load_model
+from heterotalk.benchmark import DATASETS, VOCA_TEST_SPEAKERS, test_clips
+from heterotalk.model import AUDIO_BACKBONE, AUDIO_REVISION, load_model
 
 
-VOCA_TEST_SPEAKERS = ("FaceTalk_170809_00138_TA", "FaceTalk_170731_00024_TA")
 DEFAULT_TEMPLATE_SUBJECTS = {"biwi": "F2", "vocaset": VOCA_TEST_SPEAKERS[0]}
 
 
@@ -56,17 +56,7 @@ def parse_args():
 
 
 def test_recordings(dataset, wav_dir):
-    if dataset == "biwi":
-        speakers = DATASETS["biwi"].subjects
-        sentences = [f"e{i:02d}" for i in range(37, 41)]
-    else:
-        speakers = VOCA_TEST_SPEAKERS
-        sentences = [f"sentence{i:02d}" for i in range(21, 41)]
-    expected = [
-        (wav_dir / f"{speaker}_{sentence}.wav", speaker)
-        for speaker in speakers
-        for sentence in sentences
-    ]
+    expected = [(wav_dir / f"{stem}.wav", speaker) for stem, speaker, _ in test_clips(dataset)]
     recordings = [(path, speaker) for path, speaker in expected if path.is_file()]
     if not recordings:
         raise SystemExit(
@@ -146,9 +136,7 @@ def main():
     for wav, speaker in recordings:
         audio = load_audio(wav, processor, device)
         template = templates[args.template_subject or speaker]
-        conditions = (speaker,) if speaker in spec.subjects else spec.subjects
-        if args.condition:
-            conditions = (args.condition,)
+        conditions = (args.condition,) if args.condition else spec.styles_for(speaker)
         for condition in conditions:
             destination = args.output if args.wav is not None else output_dir / f"{wav.stem}_condition_{condition}.npy"
             save_vertices(destination, model.predict(audio, template, condition), spec.fps)
