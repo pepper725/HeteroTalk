@@ -1,6 +1,5 @@
 """Checkpoint-compatible synthesis path for HeteroTalk."""
 
-from dataclasses import dataclass
 from pathlib import Path
 
 import torch
@@ -9,6 +8,7 @@ from torch.nn import functional as F
 from transformers import Wav2Vec2Config, Wav2Vec2Model
 
 from .attention import PeriodicPositionalEncoding, enc_dec_mask, init_biased_mask
+from .benchmark import DATASETS, DatasetSpec
 from .codec import Decoder, ParallelResidualVectorQuantizer
 
 
@@ -18,38 +18,6 @@ MAX_FRAMES = 600
 FEATURE_DIM = 1024
 LATENT_DIM = 512
 ATTENTION_HEADS = 4
-
-
-@dataclass(frozen=True)
-class DatasetSpec:
-    model_name: str
-    vertex_dim: int
-    fps: int
-    audio_pad: int
-    codebook_size: int
-    codebook_depth: int
-    subjects: tuple
-
-
-DATASETS = {
-    "biwi": DatasetSpec(
-        "BIWI", 70110, 25, 2, 64, 4,
-        ("F2", "F3", "F4", "M3", "M4", "M5"),
-    ),
-    "vocaset": DatasetSpec(
-        "vocaset", 15069, 30, 0, 128, 2,
-        (
-            "FaceTalk_170728_03272_TA",
-            "FaceTalk_170904_00128_TA",
-            "FaceTalk_170725_00137_TA",
-            "FaceTalk_170915_00223_TA",
-            "FaceTalk_170811_03274_TA",
-            "FaceTalk_170913_03279_TA",
-            "FaceTalk_170904_03276_TA",
-            "FaceTalk_170912_03278_TA",
-        ),
-    ),
-}
 
 
 class HMMRSynthesis(nn.Module):
